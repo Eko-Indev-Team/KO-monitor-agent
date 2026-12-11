@@ -93,7 +93,8 @@ def create_app() -> Flask:
         MAX_CONTENT_LENGTH=256 * 1024,
         # Unique name: on a shared domain (several apps behind one nginx) the default cookie name "session"
         # would be overwritten by other apps' logins.
-        SESSION_COOKIE_NAME="csp_monitor_session",
+        SESSION_COOKIE_NAME=os.environ.get("CSP_MONITOR_COOKIE_NAME", "csp_monitor_session"),
+        SESSION_COOKIE_PATH=os.environ.get("CSP_MONITOR_COOKIE_PATH") or None,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         # Only force HTTPS-only cookies once the deployment is actually
