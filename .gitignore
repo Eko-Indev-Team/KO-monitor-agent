@@ -1,0 +1,6 @@
+demo.env
+*.db
+*.db-shm
+*.db-wal
+*.log
+__pycache__/

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Vaidya{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
+</head>
+{% set ep = request.endpoint or '' %}
+{% set nav = [
+  ('ui.fleet', 'Fleet', 'fleet', ep == 'ui.fleet' or ep == 'ui.csp_detail'),
+  ('ui.agent_updates', 'Agent Updates', 'updates', ep == 'ui.agent_updates'),
+  ('ui.issues_page', 'Issues', 'alert', ep.startswith('ui.issues')),
+  ('ui.fixes_page', 'Fixes', 'enroll', ep.startswith('ui.fixes')),
+  ('ui.software_page', 'Software', 'software', ep == 'ui.software_page'),
+  ('ui.diagnosis_learning', 'Diagnosis Outcomes', 'audit', ep == 'ui.diagnosis_learning' or ep == 'ui.growth_csp'),
+  ('ui.email_campaigns', 'Email Campaigns', 'mail', ep.startswith('ui.email_')),
+  ('growth.index', 'Device Sales', 'cart', false),
+  ('growth.whatsapp_home', 'WhatsApp campaigns', 'mail', ep.startswith('growth.whatsapp')),
+  ('ui.leads_page', 'Call leads', 'cart', ep.startswith('ui.leads')),
+  ('ui.enrollments', 'Enrollments', 'enroll', ep == 'ui.enrollments'),
+  ('ui.users_page', 'Users', 'enroll', ep == 'ui.users_page'),
+  ('ui.api_keys', 'API Keys', 'key', ep == 'ui.api_keys'),
+  ('ui.audit_log', 'Audit Log', 'audit', ep == 'ui.audit_log'),
+] %}
+{% set ns = namespace(current=None) %}{% for item in nav %}{% if item[3] and not ns.current %}{% set ns.current = item %}{% endif %}{% endfor %}{% set current = ns.current %}
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'fleet' %}<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+{%- elif name == 'updates' %}<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><path d="M12 8v5l3 2"/>
+{%- elif name == 'software' %}<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 9l-2 2 2 2M15 9l2 2-2 2"/>
+{%- elif name == 'mail' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
+{%- elif name == 'cart' %}<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6"/>
+{%- elif name == 'enroll' %}<circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7 1.4 0 2.7.4 3.8 1.1"/><path d="M16 17l2 2 4-4"/>
+{%- elif name == 'key' %}<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M17 6l3 3M14 9l2 2"/>
+{%- elif name == 'audit' %}<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2"/><path d="M8 12h8M8 16h5"/>
+{%- elif name == 'alert' %}<path d="M12 3l9.5 16.5H2.5z"/><path d="M12 10v4M12 17.5v.01"/>
+{%- elif name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+{%- elif name == 'chevrons' %}<path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/>
+{%- elif name == 'logout' %}<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H3"/>
+{%- endif %}</svg>
+{%- endmacro %}
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-brand">
+      <a href="{{ url_for('ui.fleet') }}" class="logo-box" aria-label="Eko - Vaidya home">
+        {% set logo = brand_logo() if brand_logo is defined else None %}
+        {% if logo %}<img src="{{ logo }}" alt="Eko">
+        {% else %}
+        <span class="eko-logo" role="img" aria-label="Eko">
+          <span class="eko">ek<svg class="eko-o-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M 18.1 6.9 A 8 8 0 1 1 5.9 6.9" stroke-width="2.6"/><g stroke-width="1.2"><line x1="12" y1="5.2" x2="12" y2="1.5"/><line x1="13.7" y1="5.4" x2="14.6" y2="1.9"/><line x1="10.3" y1="5.4" x2="9.4" y2="1.9"/><line x1="15.3" y1="6.2" x2="17.1" y2="3.1"/><line x1="8.7" y1="6.2" x2="6.9" y2="3.1"/><line x1="16.7" y1="7.4" x2="19.2" y2="5.1"/><line x1="7.3" y1="7.4" x2="4.8" y2="5.1"/></g></svg></span>
+          <span class="kiosk">KIOSK</span>
+        </span>
+        {% endif %}
+      </a>
+      <div class="brand-text"><strong>Vaidya</strong><span>{{ 'Operations console' | tr }}</span></div>
+    </div>
+    <nav class="side-nav">
+      <div class="nav-label">{{ 'Monitor' | tr }}</div>
+      {% for endpoint, label, ico, active in nav if (has_endpoint(endpoint) if has_endpoint is defined else true) and (is_admin() or endpoint in ('ui.fleet', 'ui.issues_page', 'ui.fixes_page', 'ui.software_page', 'ui.diagnosis_learning', 'ui.leads_page')) %}
+        {% if endpoint == 'ui.email_campaigns' or (endpoint == 'ui.enrollments' and has_endpoint is defined and not has_endpoint('ui.email_campaigns')) %}<div class="nav-label">{{ 'Manage' | tr }}</div>{% endif %}
+        <a href="{{ url_for(endpoint) }}" class="{{ 'active' if active }}" data-tip="{{ label | tr }}" {% if active %}aria-current="page"{% endif %}>
+          {{ icon(ico) }}<span class="label">{{ label | tr }}</span>{% if endpoint == 'ui.enrollments' and pending_enrollments %}<span class="count sev-high" title="{{ pending_enrollments }} waiting for approval">{{ pending_enrollments }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      <button type="button" class="collapse-btn" id="collapseBtn" aria-label="Collapse sidebar" aria-controls="sidebar">{{ icon('chevrons') }}<span class="label">{{ 'Collapse' | tr }}</span></button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="shell">
+    <header class="topbar">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">{{ icon('menu') }}</button>
+      <div class="crumbs">
+        <span>{{ 'Console' | tr }}</span><span class="sep">/</span>
+        <strong>{% block crumb %}{{ (current[1] if current else 'Vaidya') | tr }}{% endblock %}</strong>
+      </div>
+      <div class="topbar-right">
+        {% if ui_lang is defined %}
+        <div class="lang-switch" role="group" aria-label="Language / भाषा">
+          <a href="{{ url_for('ui.set_language', code='en', next=request.path) }}" class="btn btn-sm {{ 'btn-primary' if ui_lang() == 'en' else 'btn-outline' }}" lang="en" {% if ui_lang() == 'en' %}aria-current="true"{% endif %}>English</a>
+          <a href="{{ url_for('ui.set_language', code='hi', next=request.path) }}" class="btn btn-sm {{ 'btn-primary' if ui_lang() == 'hi' else 'btn-outline' }}" lang="hi" {% if ui_lang() == 'hi' %}aria-current="true"{% endif %}>हिंदी</a>
+        </div>
+        {% endif %}
+        {% if session.get('admin_login') %}
+        <a class="user-chip" href="{{ url_for('ui.account_password') }}" title="{{ 'Change my password' | tr }} ({{ session.get('admin_login') }})" style="text-decoration:none;color:inherit">
+          <span class="avatar" aria-hidden="true">{{ session.get('admin_login')[:1] }}</span><span class="name">{{ session.get('admin_login') }}{% if not is_admin() %} <span class="note">({{ 'view only' | tr }})</span>{% endif %}</span>
+        </a>
+        {% endif %}
+        <a href="{{ url_for('ui.logout') }}" class="btn btn-outline btn-sm">{{ icon('logout') }}<span>{{ 'Logout' | tr }}</span></a>
+      </div>
+    </header>
+    <main id="main">
+      {% with messages = get_flashed_messages() %}
+        {% for m in messages %}<div class="flash" role="status">{{ m | tr }}</div>{% endfor %}
+      {% endwith %}
+      {% if open_fleet_alerts is defined and request.endpoint != 'ui.issues_page' %}{% for a in open_fleet_alerts() %}
+        <div class="flash" role="alert" style="background:#FEF2F2;border-color:#FECACA;color:#7F1D1D"><strong>{{ a.title | tr }}</strong> &middot; <a href="{{ url_for('ui.issues_page') }}">{{ 'Details' | tr }}</a></div>
+      {% endfor %}{% endif %}
+      {% block body %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='campaigns.js') }}"></script>
+<script src="{{ url_for('static', filename='alerts.js') }}" data-feed="{{ url_for('ui.alerts_open') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

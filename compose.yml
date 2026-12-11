@@ -1,0 +1,20 @@
+# Vaidya DEMO - completely separate from the real dashboard:
+#   own folder, own container name, own port, own data volume, own secrets. Invented data only.
+name: vaidya-demo
+services:
+  demo:
+    build:
+      context: ./server
+    container_name: vaidya-demo
+    ports:
+      - "127.0.0.1:8217:5100"          # host port 8217 (change if taken); reachable from the server itself only
+    env_file:
+      - demo.env
+    volumes:
+      - vaidya_demo_data:/data
+    restart: unless-stopped
+    command: ["sh", "-c", "[ -f /data/monitor.db ] || python seed_demo.py /data/monitor.db; exec waitress-serve --host=0.0.0.0 --port=5100 app:app"]
+
+volumes:
+  vaidya_demo_data:
+    name: vaidya_demo_data
